@@ -17,10 +17,11 @@ interface Props {
   onUpdate: (portrait: Partial<UserProfile>) => void;
   onBack: () => void;
   isElderlyMode: boolean;
+  initialSection?: 'basic' | 'health';
 }
 
-export default function PortraitView({ profile, onUpdate, onBack, isElderlyMode }: Props) {
-  const [activeSection, setActiveSection] = useState<'basic' | 'health'>('basic');
+export default function PortraitView({ profile, onUpdate, onBack, isElderlyMode, initialSection = 'basic' }: Props) {
+  const [activeSection, setActiveSection] = useState<'basic' | 'health'>(initialSection);
   const [isAddingItem, setIsAddingItem] = useState<string | null>(null);
   const [newItemValue, setNewItemValue] = useState('');
 

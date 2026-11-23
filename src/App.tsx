@@ -19,12 +19,17 @@ import AITriage from './components/ServiceViews/AITriage';
 import OnlineConsult from './components/ServiceViews/OnlineConsult';
 import ReportInquiry from './components/ServiceViews/ReportInquiry';
 import BillPayment from './components/ServiceViews/BillPayment';
+import PrescriptionsView, { getUserPrescriptions } from './components/ServiceViews/PrescriptionsView';
+import DoctorMessagesView, {
+  DoctorThread,
+  INITIAL_DOCTOR_THREADS,
+} from './components/ServiceViews/DoctorMessagesView';
 import ProfileSwitcher from './components/Common/ProfileSwitcher';
 import { useAppStore } from './hooks/useAppStore';
 import { Appointment } from './types';
 import { CheckCircle2, Home, MessageSquare, History, User, Grid, Calendar } from 'lucide-react';
 
-type ServiceType = 'triage' | 'consult' | 'reports' | 'payment';
+type ServiceType = 'triage' | 'consult' | 'reports' | 'payment' | 'prescriptions' | 'messages';
 type TabType = 'home' | 'consult' | 'history' | 'profile';
 
 export default function App() {
@@ -34,8 +39,43 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabType>('home');
   const [activeService, setActiveService] = useState<ServiceType | null>(null);
   const [showPortrait, setShowPortrait] = useState(false);
+  const [portraitInitialSection, setPortraitInitialSection] = useState<'basic' | 'health'>('basic');
   const [showGeneralSettings, setShowGeneralSettings] = useState(false);
   const [showAllCategories, setShowAllCategories] = useState(false);
+  const [doctorThreads, setDoctorThreads] = useState<DoctorThread[]>(INITIAL_DOCTOR_THREADS);
+
+  const handleMarkThreadRead = (threadId: string) => {
+    setDoctorThreads((prev) =>
+      prev.map((t) => (t.id === threadId ? { ...t, unread: false } : t))
+    );
+  };
+
+  const handleSendDoctorMessage = (threadId: string, text: string) => {
+    const now = new Date();
+    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const patientMsgId = `p-${Date.now()}`;
+    setDoctorThreads((prev) =>
+      prev.map((t) =>
+        t.id === threadId
+          ? {
+              ...t,
+              unread: false,
+              lastTime: `今天 ${timeStr}`,
+              messages: [
+                ...t.messages,
+                { id: patientMsgId, sender: 'patient', text, time: `今天 ${timeStr}` },
+                {
+                  id: `d-${Date.now() + 1}`,
+                  sender: 'doctor',
+                  text: '已收到您的反馈，我会持续关注您的恢复情况。如有不适请随时联系或预约门诊复查。',
+                  time: `今天 ${timeStr}`,
+                },
+              ],
+            }
+          : t
+      )
+    );
+  };
 
   const handleOnboardingComplete = (profile: any) => {
     updateProfile(profile);
@@ -53,6 +93,8 @@ export default function App() {
   }
 
   const isElderlyMode = state.profile.age >= 60 && state.profile.region === 'rural';
+  const prescriptionCount = getUserPrescriptions(state.profile).length;
+  const unreadMessageCount = doctorThreads.filter((t) => t.unread).length;
   const fontSizeClass = (state.profile.preferences?.fontSize === 2) ? 'text-[1.1em]' : (state.profile.preferences?.fontSize === 3) ? 'text-[1.2em]' : '';
   const highContrastClass = state.profile.preferences?.highContrast ? 'contrast-[1.15] saturate-[1.1]' : '';
 
@@ -77,6 +119,7 @@ export default function App() {
               onUpdate={updatePortrait}
               onBack={() => setShowPortrait(false)}
               isElderlyMode={isElderlyMode}
+              initialSection={portraitInitialSection}
             />
           </motion.div>
         ) : showGeneralSettings ? (
@@ -123,6 +166,22 @@ export default function App() {
             {activeService === 'consult' && <OnlineConsult onBack={() => setActiveService(null)} isElderlyMode={isElderlyMode} />}
             {activeService === 'reports' && <ReportInquiry onBack={() => setActiveService(null)} isElderlyMode={isElderlyMode} />}
             {activeService === 'payment' && <BillPayment onBack={() => setActiveService(null)} isElderlyMode={isElderlyMode} />}
+            {activeService === 'prescriptions' && (
+              <PrescriptionsView
+                profile={state.profile}
+                onBack={() => setActiveService(null)}
+                isElderlyMode={isElderlyMode}
+              />
+            )}
+            {activeService === 'messages' && (
+              <DoctorMessagesView
+                threads={doctorThreads}
+                onMarkRead={handleMarkThreadRead}
+                onSendMessage={handleSendDoctorMessage}
+                onBack={() => setActiveService(null)}
+                isElderlyMode={isElderlyMode}
+              />
+            )}
           </motion.div>
         ) : activeTab === 'home' ? (
           isElderlyMode ? (
@@ -134,9 +193,17 @@ export default function App() {
             >
               <ElderlyMode 
                 profile={state.profile} 
-                history={state.history} 
+                history={state.history}
+                prescriptionCount={prescriptionCount}
+                unreadMessageCount={unreadMessageCount}
                 onRegister={setRegisteringDept}
                 onShowAllCategories={() => setShowAllCategories(true)}
+                onManageHealthTags={() => {
+                  setPortraitInitialSection('health');
+                  setShowPortrait(true);
+                }}
+                onOpenPrescriptions={() => setActiveService('prescriptions')}
+                onOpenDoctorMessages={() => setActiveService('messages')}
                 onServiceSelect={(s: string) => {
                   if (s === '智能导诊') setActiveService('triage');
                   if (s === '在线咨询') setActiveService('consult');
@@ -154,9 +221,17 @@ export default function App() {
             >
               <StandardMode 
                 profile={state.profile} 
-                history={state.history} 
+                history={state.history}
+                prescriptionCount={prescriptionCount}
+                unreadMessageCount={unreadMessageCount}
                 onRegister={setRegisteringDept}
                 onShowAllCategories={() => setShowAllCategories(true)}
+                onManageHealthTags={() => {
+                  setPortraitInitialSection('health');
+                  setShowPortrait(true);
+                }}
+                onOpenPrescriptions={() => setActiveService('prescriptions')}
+                onOpenDoctorMessages={() => setActiveService('messages')}
                 onServiceSelect={(s: string) => {
                   if (s === '智能导诊') setActiveService('triage');
                   if (s === '在线咨询') setActiveService('consult');
@@ -206,7 +281,10 @@ export default function App() {
             <ProfileView 
               profile={state.profile} 
               onReset={resetAll} 
-              onShowPortrait={() => setShowPortrait(true)}
+              onShowPortrait={() => {
+                setPortraitInitialSection('basic');
+                setShowPortrait(true);
+              }}
               onShowGeneralSettings={() => setShowGeneralSettings(true)}
               isElderlyMode={isElderlyMode} 
             />

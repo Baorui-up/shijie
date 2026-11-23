@@ -1,13 +1,20 @@
 import { motion } from 'motion/react';
 import { UserProfile, Appointment } from '../types';
+import QuickActionsRow from './QuickActionsRow';
+import DailyHealthTips from './DailyHealthTips';
 import { Mic, Phone, History, ArrowRight, Home, Heart, Stethoscope, Eye, Flower2, User, MessageSquare } from 'lucide-react';
 
 interface Props {
   profile: UserProfile;
   history: Appointment[];
+  prescriptionCount: number;
+  unreadMessageCount: number;
   onRegister: (department: string) => void;
   onServiceSelect: (service: string) => void;
   onShowAllCategories: () => void;
+  onManageHealthTags: () => void;
+  onOpenPrescriptions: () => void;
+  onOpenDoctorMessages: () => void;
 }
 
 const DEPARTMENTS = [
@@ -17,7 +24,18 @@ const DEPARTMENTS = [
   { name: '中医科', icon: Flower2, color: 'bg-amber-50 text-amber-600' },
 ];
 
-export default function ElderlyMode({ profile, history, onRegister, onServiceSelect, onShowAllCategories }: Props) {
+export default function ElderlyMode({
+  profile,
+  history,
+  prescriptionCount,
+  unreadMessageCount,
+  onRegister,
+  onServiceSelect,
+  onShowAllCategories,
+  onManageHealthTags,
+  onOpenPrescriptions,
+  onOpenDoctorMessages,
+}: Props) {
   const lastAppointment = history[0];
 
   return (
@@ -61,6 +79,24 @@ export default function ElderlyMode({ profile, history, onRegister, onServiceSel
             <span className="text-lg text-slate-400 font-medium">按住说话 找医生</span>
           </div>
         </button>
+
+        {/* Quick Actions Row */}
+        <QuickActionsRow
+          isElderlyMode={true}
+          prescriptionCount={prescriptionCount}
+          unreadMessageCount={unreadMessageCount}
+          onOpenPrescriptions={onOpenPrescriptions}
+          onOpenDoctorMessages={onOpenDoctorMessages}
+        />
+
+        {/* High-Contrast Daily Health Tips */}
+        <DailyHealthTips
+          profile={profile}
+          history={history}
+          isElderlyMode={true}
+          onManageHealthTags={onManageHealthTags}
+          onRegisterDept={onRegister}
+        />
 
         {/* Simplified Dept List */}
         <section>

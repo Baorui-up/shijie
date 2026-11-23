@@ -1,5 +1,7 @@
 import { motion } from 'motion/react';
 import { UserProfile, Appointment } from '../types';
+import QuickActionsRow from './QuickActionsRow';
+import DailyHealthTips from './DailyHealthTips';
 import { 
   Search, Bell, Grid, Calendar, FileText, CreditCard, 
   User, MessageSquare, History, ArrowRight, ChevronRight,
@@ -9,9 +11,14 @@ import {
 interface Props {
   profile: UserProfile;
   history: Appointment[];
+  prescriptionCount: number;
+  unreadMessageCount: number;
   onRegister: (department: string) => void;
   onServiceSelect: (service: string) => void;
   onShowAllCategories: () => void;
+  onManageHealthTags: () => void;
+  onOpenPrescriptions: () => void;
+  onOpenDoctorMessages: () => void;
 }
 
 const QUICK_SERVICES = [
@@ -27,7 +34,18 @@ const RECOMMENDED_DEPTS = [
   { name: '内分泌科', icon: Thermometer },
 ];
 
-export default function StandardMode({ profile, history, onRegister, onServiceSelect, onShowAllCategories }: Props) {
+export default function StandardMode({
+  profile,
+  history,
+  prescriptionCount,
+  unreadMessageCount,
+  onRegister,
+  onServiceSelect,
+  onShowAllCategories,
+  onManageHealthTags,
+  onOpenPrescriptions,
+  onOpenDoctorMessages,
+}: Props) {
   const lastAppointment = history[0];
 
   return (
@@ -110,6 +128,24 @@ export default function StandardMode({ profile, history, onRegister, onServiceSe
             </button>
           ))}
         </div>
+
+        {/* Quick Actions Row */}
+        <QuickActionsRow
+          isElderlyMode={false}
+          prescriptionCount={prescriptionCount}
+          unreadMessageCount={unreadMessageCount}
+          onOpenPrescriptions={onOpenPrescriptions}
+          onOpenDoctorMessages={onOpenDoctorMessages}
+        />
+
+        {/* Daily Health Tips */}
+        <DailyHealthTips
+          profile={profile}
+          history={history}
+          isElderlyMode={false}
+          onManageHealthTags={onManageHealthTags}
+          onRegisterDept={onRegister}
+        />
 
         {/* Dept Categories */}
         <section>
