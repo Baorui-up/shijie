@@ -1,0 +1,6 @@
+{
+  "name": "老年人门诊智慧服务系统",
+  "description": "提供适老化与常规双模式的门诊挂号智慧服务系统，支持画像识别与记忆化科室推荐。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
