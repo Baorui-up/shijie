@@ -1,10 +1,11 @@
 import { motion } from 'motion/react';
 import { UserProfile, Appointment } from '../types';
+import HomeSearchBar from './HomeSearchBar';
 import QuickActionsRow from './QuickActionsRow';
 import DailyHealthTips from './DailyHealthTips';
 import { 
-  Search, Bell, Grid, Calendar, FileText, CreditCard, 
-  User, MessageSquare, History, ArrowRight, ChevronRight,
+  Bell, FileText, CreditCard, 
+  MessageSquare, History, ArrowRight, ChevronRight,
   Heart, Activity, Thermometer, Brain
 } from 'lucide-react';
 
@@ -13,7 +14,7 @@ interface Props {
   history: Appointment[];
   prescriptionCount: number;
   unreadMessageCount: number;
-  onRegister: (department: string) => void;
+  onRegister: (department: string, doctorName?: string) => void;
   onServiceSelect: (service: string) => void;
   onShowAllCategories: () => void;
   onManageHealthTags: () => void;
@@ -72,14 +73,13 @@ export default function StandardMode({
         </div>
 
         {/* Search Bar */}
-        <div className="relative group">
-          <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <input 
-            type="text" 
-            placeholder="搜索科室、医生、疾病..." 
-            className="w-full pl-12 pr-5 py-4 bg-slate-50 rounded-2xl border-2 border-transparent focus:border-blue-500 focus:bg-white focus:outline-none transition-all text-sm font-medium text-slate-600"
-          />
-        </div>
+        <HomeSearchBar
+          onRegisterDepartment={onRegister}
+          onServiceSelect={onServiceSelect}
+          onOpenPrescriptions={onOpenPrescriptions}
+          onOpenDoctorMessages={onOpenDoctorMessages}
+          onShowAllCategories={onShowAllCategories}
+        />
       </header>
 
       <main className="px-6 py-8 space-y-10">

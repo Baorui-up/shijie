@@ -35,7 +35,13 @@ type TabType = 'home' | 'consult' | 'history' | 'profile';
 export default function App() {
   const { state, updateProfile, addAppointment, cancelAppointment, updateTags, updatePortrait, resetAll } = useAppStore();
   const [registeringDept, setRegisteringDept] = useState<string | null>(null);
+  const [registeringDoctor, setRegisteringDoctor] = useState<string | undefined>(undefined);
   const [showSuccess, setShowSuccess] = useState(false);
+
+  const handleStartRegistration = (dept: string, doctorName?: string) => {
+    setRegisteringDept(dept);
+    setRegisteringDoctor(doctorName);
+  };
   const [activeTab, setActiveTab] = useState<TabType>('home');
   const [activeService, setActiveService] = useState<ServiceType | null>(null);
   const [showPortrait, setShowPortrait] = useState(false);
@@ -84,6 +90,7 @@ export default function App() {
   const handleRegisterComplete = (appointment: Appointment) => {
     addAppointment(appointment);
     setRegisteringDept(null);
+    setRegisteringDoctor(undefined);
     setShowSuccess(true);
     setTimeout(() => setShowSuccess(false), 3000);
   };
@@ -148,7 +155,7 @@ export default function App() {
             <AllCategoriesView 
               onBack={() => setShowAllCategories(false)}
               onSelect={(cat) => {
-                setRegisteringDept(cat);
+                handleStartRegistration(cat);
                 setShowAllCategories(false);
               }}
               isElderlyMode={isElderlyMode}
@@ -196,7 +203,7 @@ export default function App() {
                 history={state.history}
                 prescriptionCount={prescriptionCount}
                 unreadMessageCount={unreadMessageCount}
-                onRegister={setRegisteringDept}
+                onRegister={(dept) => handleStartRegistration(dept)}
                 onShowAllCategories={() => setShowAllCategories(true)}
                 onManageHealthTags={() => {
                   setPortraitInitialSection('health');
@@ -224,7 +231,7 @@ export default function App() {
                 history={state.history}
                 prescriptionCount={prescriptionCount}
                 unreadMessageCount={unreadMessageCount}
-                onRegister={setRegisteringDept}
+                onRegister={handleStartRegistration}
                 onShowAllCategories={() => setShowAllCategories(true)}
                 onManageHealthTags={() => {
                   setPortraitInitialSection('health');
@@ -337,8 +344,12 @@ export default function App() {
         {registeringDept && (
           <RegistrationFlow 
             department={registeringDept}
+            doctorName={registeringDoctor}
             isElderlyMode={isElderlyMode}
-            onClose={() => setRegisteringDept(null)}
+            onClose={() => {
+              setRegisteringDept(null);
+              setRegisteringDoctor(undefined);
+            }}
             onComplete={handleRegisterComplete}
           />
         )}
