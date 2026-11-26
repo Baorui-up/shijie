@@ -65,9 +65,12 @@ export default function HistoryView({ profile, history, onCancelAppointment }: P
                     </div>
                     <div>
                       <h3 className="text-lg font-black text-slate-800">{app.department}</h3>
+                      {app.doctor && (
+                        <p className="text-xs font-bold text-slate-600 mt-0.5">{app.doctor}</p>
+                      )}
                       <div className="flex items-center gap-3 mt-1 text-slate-400 font-medium text-xs">
-                        <span className="flex items-center gap-1 text-[10px]"><Clock className="w-3 h-3" /> {app.time}</span>
-                        <span className="flex items-center gap-1 text-[10px]"><MapPin className="w-3 h-3" /> {app.date}</span>
+                        <span className="flex items-center gap-1 text-[10px] tabular-nums"><Clock className="w-3 h-3" /> {app.time}</span>
+                        <span className="flex items-center gap-1 text-[10px] tabular-nums"><MapPin className="w-3 h-3" /> {app.date}</span>
                       </div>
                     </div>
                   </div>

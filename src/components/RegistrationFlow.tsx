@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   ChevronLeft, Clock, CheckCircle2, Calendar, 
-  User, X 
+  User, X, Star, Check
 } from 'lucide-react';
 import { Appointment } from '../types';
+import { DoctorRecord, getDoctorsForDepartment } from '../data/medicalDirectory';
 
 interface Props {
   department: string;
@@ -68,10 +69,23 @@ export default function RegistrationFlow({ department, doctorName, isElderlyMode
   const [step, setStep] = useState(1);
   const [dateRangePage, setDateRangePage] = useState<'near' | 'next'>('near');
   const [selectedDate, setSelectedDate] = useState<DateOption | null>(null);
+  const [selectedDoctor, setSelectedDoctor] = useState<DoctorRecord | null>(null);
   const [selectedTime, setSelectedTime] = useState('');
 
   const allDates = useMemo(() => buildUpcomingDates(12), []);
   const visibleDates = dateRangePage === 'near' ? allDates.slice(0, 6) : allDates.slice(6, 12);
+  const departmentDoctors = useMemo(() => getDoctorsForDepartment(department), [department]);
+
+  // Pre-select doctor if user entered registration flow by searching a specific doctor
+  useEffect(() => {
+    if (!doctorName) return;
+    const matched = departmentDoctors.find(
+      (doc) => doctorName.includes(doc.name) || `${doc.name} ${doc.title}` === doctorName
+    );
+    if (matched) {
+      setSelectedDoctor(matched);
+    }
+  }, [doctorName, departmentDoctors]);
 
   const handleSelectDate = (option: DateOption) => {
     if (selectedDate?.value !== option.value) {
@@ -80,12 +94,19 @@ export default function RegistrationFlow({ department, doctorName, isElderlyMode
     setSelectedDate(option);
   };
 
+  const handleSelectDoctor = (doctor: DoctorRecord) => {
+    if (selectedDoctor?.id !== doctor.id) {
+      setSelectedTime('');
+    }
+    setSelectedDoctor(doctor);
+  };
+
   const handleFinish = () => {
-    if (!selectedDate || !selectedTime) return;
+    if (!selectedDate || !selectedDoctor || !selectedTime) return;
     const appointment: Appointment = {
       id: Math.random().toString(36).slice(2, 11),
       department,
-      doctor: doctorName || '专家主任',
+      doctor: `${selectedDoctor.name} ${selectedDoctor.title}`,
       date: selectedDate.value,
       time: selectedTime,
       status: 'upcoming',
@@ -106,9 +127,9 @@ export default function RegistrationFlow({ department, doctorName, isElderlyMode
         transition={{ type: 'spring', damping: 25, stiffness: 200 }}
         className="w-full max-w-lg max-h-[92vh] bg-white rounded-t-[40px] sm:rounded-[40px] overflow-hidden shadow-2xl relative flex flex-col"
       >
-        {/* 4-Step Progress Bar */}
+        {/* 5-Step Progress Bar */}
         <div className="h-2 w-full bg-slate-100 flex shrink-0">
-          {[1, 2, 3, 4].map((s) => (
+          {[1, 2, 3, 4, 5].map((s) => (
             <div 
               key={s} 
               className={`flex-1 transition-all duration-300 ${s <= step ? 'bg-blue-600' : 'bg-transparent'}`}
@@ -132,13 +153,14 @@ export default function RegistrationFlow({ department, doctorName, isElderlyMode
             </button>
             <div className="text-center">
               <p className={`${isElderlyMode ? 'text-sm text-slate-800' : 'text-xs text-slate-400'} font-bold tabular-nums mb-0.5`}>
-                第 {step} / 4 步
+                第 {step} / 5 步
               </p>
               <h2 className={`${titleSize} font-black text-slate-950`}>
                 {step === 1 && '确认科室'}
                 {step === 2 && '选择就诊日期'}
-                {step === 3 && '选择就诊时间段'}
-                {step === 4 && '确认挂号信息'}
+                {step === 3 && '选择挂号医生'}
+                {step === 4 && '选择就诊时间段'}
+                {step === 5 && '确认挂号信息'}
               </h2>
             </div>
             <div className="w-[44px]" />
@@ -165,9 +187,9 @@ export default function RegistrationFlow({ department, doctorName, isElderlyMode
                       预约科室
                     </p>
                     <h3 className="text-3xl font-black text-slate-950">{department}</h3>
-                    {doctorName && (
+                    {selectedDoctor && (
                       <p className={`${isElderlyMode ? 'text-lg text-slate-900' : 'text-sm text-blue-600'} font-bold mt-1.5`}>
-                        预约医生：{doctorName}
+                        意向医生：{selectedDoctor.name} {selectedDoctor.title}
                       </p>
                     )}
                   </div>
@@ -194,7 +216,7 @@ export default function RegistrationFlow({ department, doctorName, isElderlyMode
                 transition={{ duration: 0.16 }}
                 className="space-y-6"
               >
-                {/* Date Range Switcher (Interactive Segmented Control) */}
+                {/* Date Range Switcher */}
                 <div className={`grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl ${
                   isElderlyMode ? 'bg-slate-200 border-2 border-slate-950' : 'bg-slate-100'
                 }`}>
@@ -302,7 +324,7 @@ export default function RegistrationFlow({ department, doctorName, isElderlyMode
                       : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                   } ${btnHeight} rounded-[24px] font-black text-xl shadow-lg transition-all whitespace-nowrap`}
                 >
-                  下一步，选时间段
+                  下一步，选医生
                 </button>
               </motion.div>
             )}
@@ -314,18 +336,18 @@ export default function RegistrationFlow({ department, doctorName, isElderlyMode
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -16 }}
                 transition={{ duration: 0.16 }}
-                className="space-y-6"
+                className="space-y-5"
               >
                 {/* Selected Date Summary Bar */}
                 {selectedDate && (
-                  <div className={`flex items-center justify-between gap-3 px-5 py-4 rounded-2xl ${
+                  <div className={`flex items-center justify-between gap-3 px-5 py-3.5 rounded-2xl ${
                     isElderlyMode
                       ? 'bg-amber-100 border-2 border-slate-950'
                       : 'bg-slate-50 border border-slate-100'
                   }`}>
                     <div className="min-w-0">
                       <span className={`block ${isElderlyMode ? 'text-sm font-black text-slate-800' : 'text-xs font-bold text-slate-400'}`}>
-                        已选就诊日期
+                        {department} · 就诊日期
                       </span>
                       <span className={`block font-black tabular-nums truncate ${
                         isElderlyMode ? 'text-xl text-slate-950' : 'text-sm text-slate-900'
@@ -343,6 +365,164 @@ export default function RegistrationFlow({ department, doctorName, isElderlyMode
                       }`}
                     >
                       更改日期
+                    </button>
+                  </div>
+                )}
+
+                {/* Doctor List */}
+                <div className="space-y-3.5">
+                  {departmentDoctors.map((doc) => {
+                    const isSelected = selectedDoctor?.id === doc.id;
+                    const displayFee = isElderlyMode ? '惠民 ¥0' : `¥${doc.fee}`;
+
+                    return (
+                      <button
+                        key={doc.id}
+                        type="button"
+                        onClick={() => handleSelectDoctor(doc)}
+                        className={`w-full text-left p-5 rounded-[28px] border-2 transition-all active:scale-[0.99] space-y-3 ${
+                          isSelected
+                            ? isElderlyMode
+                              ? 'bg-blue-50 border-blue-700'
+                              : 'bg-blue-50/60 border-blue-600 shadow-md shadow-blue-100'
+                            : isElderlyMode
+                            ? 'bg-white border-slate-950'
+                            : 'bg-white border-slate-200 hover:border-blue-300'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-center gap-3.5 min-w-0">
+                            <div
+                              className={`rounded-2xl font-black flex items-center justify-center shrink-0 ${
+                                isElderlyMode ? 'w-14 h-14 text-2xl' : 'w-12 h-12 text-lg'
+                              } ${
+                                isSelected
+                                  ? 'bg-blue-600 text-white'
+                                  : isElderlyMode
+                                  ? 'bg-slate-950 text-white'
+                                  : 'bg-slate-900 text-white'
+                              }`}
+                            >
+                              {doc.name[0]}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className={`font-black whitespace-nowrap ${
+                                    isElderlyMode ? 'text-2xl text-slate-950' : 'text-base text-slate-900'
+                                  }`}
+                                >
+                                  {doc.name}
+                                </span>
+                                <span
+                                  className={`font-bold truncate ${
+                                    isElderlyMode ? 'text-base text-slate-800' : 'text-xs text-slate-500'
+                                  }`}
+                                >
+                                  {doc.title}
+                                </span>
+                              </div>
+                              <div
+                                className={`flex items-center gap-2 mt-1 font-bold tabular-nums ${
+                                  isElderlyMode ? 'text-base text-slate-800' : 'text-xs text-slate-500'
+                                }`}
+                              >
+                                <span className="inline-flex items-center gap-0.5 text-amber-600">
+                                  <Star className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                                  {doc.rating}
+                                </span>
+                                <span aria-hidden="true">·</span>
+                                <span className={isElderlyMode ? 'text-emerald-900 font-black' : 'text-emerald-700'}>
+                                  余 {doc.remainingSlots} 号
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-col items-end gap-1.5 shrink-0">
+                            <span
+                              className={`font-black tabular-nums whitespace-nowrap ${
+                                isElderlyMode ? 'text-xl text-blue-900' : 'text-base text-blue-600'
+                              }`}
+                            >
+                              {displayFee}
+                            </span>
+                            {isSelected && (
+                              <span className="inline-flex items-center gap-1 text-xs font-black text-blue-600 whitespace-nowrap">
+                                <Check className="w-4 h-4" aria-hidden="true" />
+                                已选
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <p
+                          className={`leading-relaxed ${
+                            isElderlyMode
+                              ? 'text-lg font-bold text-slate-900'
+                              : 'text-xs font-medium text-slate-500'
+                          }`}
+                        >
+                          {doc.specialty}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button 
+                  type="button"
+                  disabled={!selectedDoctor}
+                  onClick={() => setStep(4)}
+                  className={`w-full ${
+                    selectedDoctor
+                      ? 'bg-slate-950 text-white active:scale-[0.98]'
+                      : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                  } ${btnHeight} rounded-[24px] font-black text-xl shadow-lg transition-all whitespace-nowrap`}
+                >
+                  下一步，选时间段
+                </button>
+              </motion.div>
+            )}
+
+            {step === 4 && (
+              <motion.div 
+                key="step4"
+                initial={{ opacity: 0, x: 16 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -16 }}
+                transition={{ duration: 0.16 }}
+                className="space-y-6"
+              >
+                {/* Selected Date & Doctor Summary Bar */}
+                {selectedDate && selectedDoctor && (
+                  <div className={`flex items-center justify-between gap-3 px-5 py-4 rounded-2xl ${
+                    isElderlyMode
+                      ? 'bg-amber-100 border-2 border-slate-950'
+                      : 'bg-slate-50 border border-slate-100'
+                  }`}>
+                    <div className="min-w-0 space-y-0.5">
+                      <span className={`block font-black truncate ${
+                        isElderlyMode ? 'text-xl text-slate-950' : 'text-sm text-slate-900'
+                      }`}>
+                        {selectedDoctor.name} {selectedDoctor.title}
+                      </span>
+                      <span className={`block font-bold tabular-nums truncate ${
+                        isElderlyMode ? 'text-base text-slate-800' : 'text-xs text-slate-500'
+                      }`}>
+                        {selectedDate.fullLabel}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setStep(3)}
+                      className={`min-h-[40px] px-3.5 py-2 rounded-xl font-black whitespace-nowrap shrink-0 active:scale-95 transition-transform ${
+                        isElderlyMode
+                          ? 'bg-slate-950 text-white text-base'
+                          : 'bg-white border border-slate-200 text-blue-600 text-xs hover:bg-blue-50'
+                      }`}
+                    >
+                      换医生
                     </button>
                   </div>
                 )}
@@ -416,7 +596,7 @@ export default function RegistrationFlow({ department, doctorName, isElderlyMode
                 <button 
                   type="button"
                   disabled={!selectedTime}
-                  onClick={() => setStep(4)}
+                  onClick={() => setStep(5)}
                   className={`w-full ${
                     selectedTime
                       ? 'bg-slate-950 text-white active:scale-[0.98]'
@@ -428,9 +608,9 @@ export default function RegistrationFlow({ department, doctorName, isElderlyMode
               </motion.div>
             )}
 
-            {step === 4 && (
+            {step === 5 && (
               <motion.div 
-                key="step4"
+                key="step5"
                 initial={{ opacity: 0, scale: 0.97 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.97 }}
@@ -461,16 +641,16 @@ export default function RegistrationFlow({ department, doctorName, isElderlyMode
                       </span>
                       <span className="font-black">{department}</span>
                     </div>
-                    {doctorName && (
-                      <div className={`flex justify-between items-center px-2 pb-3 border-b ${
-                        isElderlyMode ? 'border-slate-200' : 'border-emerald-100'
-                      }`}>
-                        <span className={isElderlyMode ? 'text-slate-700 text-base' : 'text-emerald-600 text-xs'}>
-                          预约医生
-                        </span>
-                        <span className="font-black">{doctorName}</span>
-                      </div>
-                    )}
+                    <div className={`flex justify-between items-center px-2 pb-3 border-b ${
+                      isElderlyMode ? 'border-slate-200' : 'border-emerald-100'
+                    }`}>
+                      <span className={isElderlyMode ? 'text-slate-700 text-base' : 'text-emerald-600 text-xs'}>
+                        挂号医生
+                      </span>
+                      <span className="font-black">
+                        {selectedDoctor ? `${selectedDoctor.name} ${selectedDoctor.title}` : '专家主任'}
+                      </span>
+                    </div>
                     <div className={`flex justify-between items-center px-2 pb-3 border-b ${
                       isElderlyMode ? 'border-slate-200' : 'border-emerald-100'
                     }`}>
@@ -489,9 +669,11 @@ export default function RegistrationFlow({ department, doctorName, isElderlyMode
                     </div>
                     <div className="flex justify-between items-center px-2">
                       <span className={isElderlyMode ? 'text-slate-700 text-base' : 'text-emerald-600 text-xs'}>
-                        智慧服务费
+                        医事服务费
                       </span>
-                      <span className="text-xl font-black tabular-nums">¥0.00</span>
+                      <span className="text-xl font-black tabular-nums">
+                        {isElderlyMode ? '¥0.00（敬老减免）' : `¥${(selectedDoctor?.fee ?? 0).toFixed(2)}`}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -510,4 +692,5 @@ export default function RegistrationFlow({ department, doctorName, isElderlyMode
     </div>
   );
 }
+
 

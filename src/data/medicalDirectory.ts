@@ -19,6 +19,8 @@ export interface DoctorRecord {
   specialty: string;
   rating: string;
   scheduleNote: string;
+  fee: number;
+  remainingSlots: number;
   keywords: string[];
 }
 
@@ -60,16 +62,21 @@ export const DEPARTMENTS_DIRECTORY: DepartmentRecord[] = [
 ];
 
 export const DOCTORS_DIRECTORY: DoctorRecord[] = [
-  { id: 'doc-wang', name: '王建设', title: '主任医师', department: '心血管内科', specialty: '擅长高血压个体化调压、冠心病及老年心血管慢病管理', rating: '4.9', scheduleNote: '今日有号', keywords: ['高血压', '心脏', '胸闷', '心血管', '王医生'] },
-  { id: 'doc-zhou', name: '周明远', title: '副主任医师', department: '内分泌科', specialty: '擅长糖尿病综合控糖、甲状腺结节与痛风代谢管理', rating: '4.9', scheduleNote: '今日有号', keywords: ['糖尿病', '血糖', '甲状腺', '痛风', '周医生'] },
-  { id: 'doc-zhang', name: '张国强', title: '专家医师', department: '骨科', specialty: '擅长膝关节退行性病变、腰椎间盘突出及骨质疏松防治', rating: '5.0', scheduleNote: '明日可约', keywords: ['关节', '腰椎', '颈椎', '膝盖', '骨科', '张医生'] },
-  { id: 'doc-li', name: '李美华', title: '副主任医师', department: '儿科', specialty: '擅长小儿呼吸道感染、发热护理及儿童过敏体质调理', rating: '4.8', scheduleNote: '今日有号', keywords: ['儿科', '发烧', '咳嗽', '儿童', '李医生'] },
-  { id: 'doc-chen', name: '陈静', title: '主任医师', department: '眼科', specialty: '擅长中老年白内障、干眼症及糖尿病视网膜病变筛查', rating: '4.9', scheduleNote: '今日有号', keywords: ['白内障', '干眼', '视力', '眼睛', '陈医生'] },
-  { id: 'doc-lin', name: '林致远', title: '主任医师', department: '神经内科', specialty: '擅长慢性失眠、偏头痛、眩晕及脑血管病二级预防', rating: '4.9', scheduleNote: '明日可约', keywords: ['失眠', '头晕', '头痛', '偏头痛', '神经', '林医生'] },
-  { id: 'doc-zhao', name: '赵淑芬', title: '主任医师', department: '消化内科', specialty: '擅长慢性胃炎、幽门螺杆菌诊治及胃食管反流调理', rating: '4.8', scheduleNote: '今日有号', keywords: ['胃炎', '胃痛', '反酸', '消化', '肠胃', '赵医生'] },
-  { id: 'doc-wu', name: '吴德明', title: '专家医师', department: '中医科', specialty: '擅长体质调理、失眠乏力及中老年慢病中西医结合康复', rating: '4.9', scheduleNote: '今日有号', keywords: ['中医', '调理', '失眠', '养生', '吴医生'] },
-  { id: 'doc-sun', name: '孙晓雯', title: '副主任医师', department: '皮肤科', specialty: '擅长湿疹、荨麻疹、接触性皮炎及敏感肌规范治疗', rating: '4.8', scheduleNote: '明日可约', keywords: ['湿疹', '过敏', '皮炎', '皮肤', '孙医生'] },
-  { id: 'doc-liu', name: '刘振华', title: '主任医师', department: '呼吸与危重症', specialty: '擅长慢性咳嗽、支气管哮喘及肺部结节随访评估', rating: '4.9', scheduleNote: '今日有号', keywords: ['咳嗽', '哮喘', '肺', '呼吸', '刘医生'] },
+  { id: 'doc-wang', name: '王建设', title: '主任医师', department: '心血管内科', specialty: '擅长高血压个体化调压、冠心病及老年心血管慢病管理', rating: '4.9', scheduleNote: '今日有号', fee: 50, remainingSlots: 4, keywords: ['高血压', '心脏', '胸闷', '心血管', '王医生'] },
+  { id: 'doc-he', name: '何志明', title: '副主任医师', department: '心血管内科', specialty: '擅长心律失常、高血脂综合干预及心功能康复评估', rating: '4.8', scheduleNote: '今日有号', fee: 30, remainingSlots: 8, keywords: ['心律失常', '高血脂', '心血管', '何医生'] },
+  { id: 'doc-yang', name: '杨晓梅', title: '主治医师', department: '心血管内科', specialty: '擅长常见心血管慢病复诊续方及日常血压随访管理', rating: '4.8', scheduleNote: '号源充足', fee: 15, remainingSlots: 14, keywords: ['复诊', '高血压', '心血管', '杨医生'] },
+  { id: 'doc-zhou', name: '周明远', title: '副主任医师', department: '内分泌科', specialty: '擅长糖尿病综合控糖、甲状腺结节与痛风代谢管理', rating: '4.9', scheduleNote: '今日有号', fee: 30, remainingSlots: 6, keywords: ['糖尿病', '血糖', '甲状腺', '痛风', '周医生'] },
+  { id: 'doc-xu', name: '许芳华', title: '主任医师', department: '内分泌科', specialty: '擅长疑难血糖波动调理、骨质疏松与老年代谢慢病诊治', rating: '4.9', scheduleNote: '今日有号', fee: 50, remainingSlots: 3, keywords: ['糖尿病', '骨质疏松', '内分泌', '许医生'] },
+  { id: 'doc-zhang', name: '张国强', title: '专家医师', department: '骨科', specialty: '擅长膝关节退行性病变、腰椎间盘突出及骨质疏松防治', rating: '5.0', scheduleNote: '明日可约', fee: 60, remainingSlots: 3, keywords: ['关节', '腰椎', '颈椎', '膝盖', '骨科', '张医生'] },
+  { id: 'doc-ma', name: '马建军', title: '副主任医师', department: '骨科', specialty: '擅长肩周炎、运动损伤保守治疗及关节康复指导', rating: '4.8', scheduleNote: '今日有号', fee: 30, remainingSlots: 9, keywords: ['肩周炎', '骨科', '关节', '马医生'] },
+  { id: 'doc-li', name: '李美华', title: '副主任医师', department: '儿科', specialty: '擅长小儿呼吸道感染、发热护理及儿童过敏体质调理', rating: '4.8', scheduleNote: '今日有号', fee: 30, remainingSlots: 7, keywords: ['儿科', '发烧', '咳嗽', '儿童', '李医生'] },
+  { id: 'doc-chen', name: '陈静', title: '主任医师', department: '眼科', specialty: '擅长中老年白内障、干眼症及糖尿病视网膜病变筛查', rating: '4.9', scheduleNote: '今日有号', fee: 50, remainingSlots: 5, keywords: ['白内障', '干眼', '视力', '眼睛', '陈医生'] },
+  { id: 'doc-gao', name: '高宇轩', title: '主治医师', department: '眼科', specialty: '擅长屈光检查、结膜炎及日常视疲劳规范诊治', rating: '4.8', scheduleNote: '号源充足', fee: 15, remainingSlots: 12, keywords: ['眼科', '视力', '结膜炎', '高医生'] },
+  { id: 'doc-lin', name: '林致远', title: '主任医师', department: '神经内科', specialty: '擅长慢性失眠、偏头痛、眩晕及脑血管病二级预防', rating: '4.9', scheduleNote: '明日可约', fee: 50, remainingSlots: 4, keywords: ['失眠', '头晕', '头痛', '偏头痛', '神经', '林医生'] },
+  { id: 'doc-zhao', name: '赵淑芬', title: '主任医师', department: '消化内科', specialty: '擅长慢性胃炎、幽门螺杆菌诊治及胃食管反流调理', rating: '4.8', scheduleNote: '今日有号', fee: 50, remainingSlots: 6, keywords: ['胃炎', '胃痛', '反酸', '消化', '肠胃', '赵医生'] },
+  { id: 'doc-wu', name: '吴德明', title: '专家医师', department: '中医科', specialty: '擅长体质调理、失眠乏力及中老年慢病中西医结合康复', rating: '4.9', scheduleNote: '今日有号', fee: 50, remainingSlots: 5, keywords: ['中医', '调理', '失眠', '养生', '吴医生'] },
+  { id: 'doc-sun', name: '孙晓雯', title: '副主任医师', department: '皮肤科', specialty: '擅长湿疹、荨麻疹、接触性皮炎及敏感肌规范治疗', rating: '4.8', scheduleNote: '明日可约', fee: 30, remainingSlots: 7, keywords: ['湿疹', '过敏', '皮炎', '皮肤', '孙医生'] },
+  { id: 'doc-liu', name: '刘振华', title: '主任医师', department: '呼吸与危重症', specialty: '擅长慢性咳嗽、支气管哮喘及肺部结节随访评估', rating: '4.9', scheduleNote: '今日有号', fee: 50, remainingSlots: 5, keywords: ['咳嗽', '哮喘', '肺', '呼吸', '刘医生'] },
 ];
 
 export const DISEASES_DIRECTORY: DiseaseRecord[] = [
@@ -148,3 +155,79 @@ export function searchMedicalDirectory(rawQuery: string): SearchResults {
     totalCount: departments.length + doctors.length + diseases.length + services.length,
   };
 }
+
+export function getDoctorsForDepartment(department: string): DoctorRecord[] {
+  const exactMatches = DOCTORS_DIRECTORY.filter((d) => d.department === department);
+
+  // Support Elderly Mode's simplified "内科" by surfacing top internal medicine specialists
+  const broadMatches =
+    exactMatches.length > 0
+      ? exactMatches
+      : department === '内科'
+      ? DOCTORS_DIRECTORY.filter((d) =>
+          ['心血管内科', '内分泌科', '消化内科', '神经内科'].includes(d.department)
+        ).slice(0, 4)
+      : DOCTORS_DIRECTORY.filter((d) => d.department.includes(department) || department.includes(d.department));
+
+  const result = [...broadMatches];
+
+  // Ensure every department always offers 3 selectable doctors (Chief, Associate, Attending)
+  const fallbackTemplates: Array<{
+    suffix: string;
+    name: string;
+    title: string;
+    specialty: string;
+    rating: string;
+    fee: number;
+    remainingSlots: number;
+  }> = [
+    {
+      suffix: 'chief',
+      name: '沈明远',
+      title: '主任医师',
+      specialty: `擅长${department}疑难病症评估、综合诊疗方案制定与慢病长期随访`,
+      rating: '4.9',
+      fee: 50,
+      remainingSlots: 4,
+    },
+    {
+      suffix: 'assoc',
+      name: '唐雅琪',
+      title: '副主任医师',
+      specialty: `擅长${department}常见病规范诊治、精准用药调整及诊后康复指导`,
+      rating: '4.8',
+      fee: 30,
+      remainingSlots: 8,
+    },
+    {
+      suffix: 'attend',
+      name: '顾文博',
+      title: '主治医师',
+      specialty: `擅长${department}日常初诊筛查、定期复诊开药及健康管理咨询`,
+      rating: '4.8',
+      fee: 15,
+      remainingSlots: 15,
+    },
+  ];
+
+  for (const tpl of fallbackTemplates) {
+    if (result.length >= 3) break;
+    if (!result.some((d) => d.title === tpl.title)) {
+      result.push({
+        id: `fallback-${department}-${tpl.suffix}`,
+        name: tpl.name,
+        title: tpl.title,
+        department,
+        specialty: tpl.specialty,
+        rating: tpl.rating,
+        scheduleNote: '可预约',
+        fee: tpl.fee,
+        remainingSlots: tpl.remainingSlots,
+        keywords: [department],
+      });
+    }
+  }
+
+  return result;
+}
+
