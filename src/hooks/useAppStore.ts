@@ -7,13 +7,27 @@ export function useAppStore() {
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        // Migration: Ensure preferences exist for legacy profiles
-        if (parsed.profile && !parsed.profile.preferences) {
-          parsed.profile.preferences = {
-            fontSize: 1,
-            voiceEnabled: false,
-            highContrast: false
-          };
+        if (parsed.profile) {
+          // Migration: Ensure preferences exist for legacy profiles
+          if (!parsed.profile.preferences) {
+            parsed.profile.preferences = {
+              fontSize: 1,
+              voiceEnabled: false,
+              highContrast: false
+            };
+          }
+          // Migration: Move legacy "优先科室:" tags from health tags into frequentDepts
+          const rawTags: string[] = Array.isArray(parsed.profile.tags) ? parsed.profile.tags : [];
+          const legacyPriorityDepts = rawTags.filter((t) => t.startsWith('优先科室:'));
+          if (legacyPriorityDepts.length > 0) {
+            const cleanedTags = rawTags.filter((t) => !t.startsWith('优先科室:'));
+            const existingFrequent: string[] = Array.isArray(parsed.profile.frequentDepts)
+              ? parsed.profile.frequentDepts
+              : [];
+            const mergedFrequent = Array.from(new Set([...existingFrequent, ...legacyPriorityDepts]));
+            parsed.profile.tags = cleanedTags;
+            parsed.profile.frequentDepts = mergedFrequent;
+          }
         }
         return parsed;
       } catch (e) {
@@ -37,15 +51,21 @@ export function useAppStore() {
   const addAppointment = (appointment: Appointment) => {
     setState((prev) => {
       const newHistory = [appointment, ...prev.history];
-      // Update tags based on history
-      const departments = newHistory.map(a => a.department);
-      const uniqueDepts = Array.from(new Set(departments));
-      const tags = uniqueDepts.map(d => `优先科室: ${d}`);
-      
+      const existingFrequent = prev.profile?.frequentDepts || [];
+      const newDeptLabel = `优先科室: ${appointment.department}`;
+      const alreadyRecorded = existingFrequent.some(
+        (d) => d === newDeptLabel || d === appointment.department
+      );
+      const updatedFrequentDepts = alreadyRecorded
+        ? existingFrequent
+        : [newDeptLabel, ...existingFrequent];
+
       return {
         ...prev,
         history: newHistory,
-        profile: prev.profile ? { ...prev.profile, tags } : null
+        profile: prev.profile
+          ? { ...prev.profile, frequentDepts: updatedFrequentDepts }
+          : null,
       };
     });
   };

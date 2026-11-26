@@ -30,7 +30,7 @@ export default function ProfileView({ profile, onReset, onShowPortrait, onShowGe
         <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">User Profile & Settings</p>
         
         <div className="mt-6 flex flex-wrap justify-center gap-2 px-6">
-          {profile.tags.map(tag => (
+          {Array.from(new Set([...(profile.frequentDepts || []), ...(profile.tags || [])])).map(tag => (
             <span key={tag} className="px-3 py-1 bg-slate-50 text-slate-500 rounded-full text-[9px] font-black uppercase tracking-widest border border-slate-100">
               {tag}
             </span>
