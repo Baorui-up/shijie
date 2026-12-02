@@ -13,6 +13,8 @@ import HistoryView from './components/HistoryView';
 import ConsultView from './components/ConsultView';
 import ProfileView from './components/ProfileView';
 import PortraitView from './components/PortraitView';
+import AccountSecurityView from './components/AccountSecurityView';
+import NotificationSettingsView from './components/NotificationSettingsView';
 import GeneralSettingsView from './components/GeneralSettingsView';
 import AllCategoriesView from './components/AllCategoriesView';
 import AITriage from './components/ServiceViews/AITriage';
@@ -46,9 +48,17 @@ export default function App() {
   const [activeService, setActiveService] = useState<ServiceType | null>(null);
   const [showPortrait, setShowPortrait] = useState(false);
   const [portraitInitialSection, setPortraitInitialSection] = useState<'basic' | 'health'>('basic');
+  const [showAccountSecurity, setShowAccountSecurity] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [notificationsInitialTab, setNotificationsInitialTab] = useState<'inbox' | 'settings'>('inbox');
+  const [readNotificationIds, setReadNotificationIds] = useState<string[]>([]);
   const [showGeneralSettings, setShowGeneralSettings] = useState(false);
   const [showAllCategories, setShowAllCategories] = useState(false);
   const [doctorThreads, setDoctorThreads] = useState<DoctorThread[]>(INITIAL_DOCTOR_THREADS);
+
+  const handleMarkNotificationsRead = (ids: string[]) => {
+    setReadNotificationIds((prev) => Array.from(new Set([...prev, ...ids])));
+  };
 
   const handleMarkThreadRead = (threadId: string) => {
     setDoctorThreads((prev) =>
@@ -127,6 +137,49 @@ export default function App() {
               onBack={() => setShowPortrait(false)}
               isElderlyMode={isElderlyMode}
               initialSection={portraitInitialSection}
+            />
+          </motion.div>
+        ) : showAccountSecurity ? (
+          <motion.div
+            key="account_security"
+            initial={{ opacity: 0, x: 100 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 100 }}
+            className="absolute inset-0 z-[100] bg-white"
+          >
+            <AccountSecurityView
+              profile={state.profile}
+              onUpdate={updatePortrait}
+              onBack={() => setShowAccountSecurity(false)}
+              isElderlyMode={isElderlyMode}
+            />
+          </motion.div>
+        ) : showNotifications ? (
+          <motion.div
+            key="notifications"
+            initial={{ opacity: 0, x: 100 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 100 }}
+            className="absolute inset-0 z-[100] bg-white"
+          >
+            <NotificationSettingsView
+              profile={state.profile}
+              history={state.history}
+              unreadDoctorMessages={unreadMessageCount}
+              readNotificationIds={readNotificationIds}
+              onMarkNotificationsRead={handleMarkNotificationsRead}
+              onUpdate={updatePortrait}
+              onNavigateTarget={(target) => {
+                setShowNotifications(false);
+                if (target === 'history') {
+                  setActiveTab('history');
+                } else {
+                  setActiveService(target);
+                }
+              }}
+              onBack={() => setShowNotifications(false)}
+              isElderlyMode={isElderlyMode}
+              initialTab={notificationsInitialTab}
             />
           </motion.div>
         ) : showGeneralSettings ? (
@@ -239,6 +292,10 @@ export default function App() {
                 }}
                 onOpenPrescriptions={() => setActiveService('prescriptions')}
                 onOpenDoctorMessages={() => setActiveService('messages')}
+                onOpenNotifications={() => {
+                  setNotificationsInitialTab('inbox');
+                  setShowNotifications(true);
+                }}
                 onServiceSelect={(s: string) => {
                   if (s === '智能导诊') setActiveService('triage');
                   if (s === '在线咨询') setActiveService('consult');
@@ -291,6 +348,11 @@ export default function App() {
               onShowPortrait={() => {
                 setPortraitInitialSection('basic');
                 setShowPortrait(true);
+              }}
+              onShowAccountSecurity={() => setShowAccountSecurity(true)}
+              onShowNotifications={() => {
+                setNotificationsInitialTab('inbox');
+                setShowNotifications(true);
               }}
               onShowGeneralSettings={() => setShowGeneralSettings(true)}
               isElderlyMode={isElderlyMode} 

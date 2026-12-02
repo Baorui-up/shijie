@@ -11,11 +11,21 @@ interface Props {
   profile: UserProfile;
   onReset: () => void;
   onShowPortrait: () => void;
+  onShowAccountSecurity: () => void;
+  onShowNotifications: () => void;
   onShowGeneralSettings: () => void;
   isElderlyMode: boolean;
 }
 
-export default function ProfileView({ profile, onReset, onShowPortrait, onShowGeneralSettings, isElderlyMode }: Props) {
+export default function ProfileView({
+  profile,
+  onReset,
+  onShowPortrait,
+  onShowAccountSecurity,
+  onShowNotifications,
+  onShowGeneralSettings,
+  isElderlyMode,
+}: Props) {
   const titleClass = isElderlyMode ? "text-3xl font-black" : "text-2xl font-black";
 
   return (
@@ -42,13 +52,14 @@ export default function ProfileView({ profile, onReset, onShowPortrait, onShowGe
         <section className="bg-white rounded-[40px] border border-slate-100 shadow-sm overflow-hidden">
           {[
             { label: '健康数字画像', icon: Activity, color: 'text-blue-600', action: onShowPortrait },
-            { label: '账号安全', icon: Shield, color: 'text-blue-500' },
-            { label: '消息通知', icon: Bell, color: 'text-amber-500' },
+            { label: '账号安全', icon: Shield, color: 'text-blue-500', action: onShowAccountSecurity },
+            { label: '消息通知', icon: Bell, color: 'text-amber-500', action: onShowNotifications },
             { label: '通用设置', icon: Settings, color: 'text-slate-500', action: onShowGeneralSettings },
             { label: '帮助与反馈', icon: HelpCircle, color: 'text-indigo-500' },
           ].map((item, idx) => (
             <button 
               key={item.label}
+              type="button"
               onClick={item.action}
               className={`w-full p-6 flex items-center justify-between hover:bg-slate-50 transition-colors ${idx !== 4 ? 'border-b border-slate-50' : ''}`}
             >

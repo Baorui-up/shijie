@@ -20,6 +20,7 @@ interface Props {
   onManageHealthTags: () => void;
   onOpenPrescriptions: () => void;
   onOpenDoctorMessages: () => void;
+  onOpenNotifications: () => void;
 }
 
 const QUICK_SERVICES = [
@@ -46,6 +47,7 @@ export default function StandardMode({
   onManageHealthTags,
   onOpenPrescriptions,
   onOpenDoctorMessages,
+  onOpenNotifications,
 }: Props) {
   const lastAppointment = history[0];
 
@@ -66,7 +68,12 @@ export default function StandardMode({
             </div>
           </div>
           <div className="flex gap-2">
-            <button className="w-11 h-11 bg-slate-50 rounded-full flex items-center justify-center text-slate-400 border border-slate-100">
+            <button
+              type="button"
+              onClick={onOpenNotifications}
+              aria-label="打开消息通知"
+              className="w-11 h-11 bg-slate-50 hover:bg-slate-100 rounded-full flex items-center justify-center text-slate-500 hover:text-blue-600 border border-slate-100 active:scale-95 transition-all"
+            >
               <Bell className="w-5 h-5" />
             </button>
           </div>
